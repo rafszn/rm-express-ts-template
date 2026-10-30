@@ -25,7 +25,7 @@ const EntitiesName = capitalize(pluralize(entityName));
 
 const rootDir = process.cwd();
 const entitiesDir = path.join(rootDir, "src", "core", "Modules");
-const entityDir = path.join(entitiesDir, EntitiesName);
+const entityDir = path.join(entitiesDir, EntitiesName, "v1");
 
 if (fs.existsSync(entityDir)) {
   console.error(`❌ Module "${EntitiesName}" already exists`);
@@ -35,7 +35,7 @@ if (fs.existsSync(entityDir)) {
 const routesTemplate = `import { Router } from "express";
 import { get${EntityName} } from "./controller.js";
 import { create${entityName}Schema } from "./dto.js";
-import { validate } from "../../../global/middlewares/validator.js";
+import { validate } from "../../../../global/middlewares/validator.js";
 
 const router = Router();
 
@@ -44,7 +44,8 @@ router.get("/", validate(create${entityName}Schema), get${EntityName});
 export default router;
 `;
 
-const serviceTemplate = `import { cacheService } from "../../infrastructure/Cache/service.js";
+const serviceTemplate = `import { MINUTE } from "../../../../global/constants/time.js";
+import { cacheService } from "../../../infrastructure/Cache/service.js";
 
 class ${EntityName}Service {
 private readonly ${entityName}CachePrefix = "myapp:${entityName}";
@@ -57,7 +58,7 @@ private readonly ${entityName}CachePrefix = "myapp:${entityName}";
         module: "${EntityName}",
         status: "ready",
       }),
-      5 * 60 * 1000,
+      5 * MINUTE,
     );
   }
 };
@@ -68,7 +69,7 @@ export default ${entityName}Service;
 
 const controllerTemplate = `import ${entityName}Service from "./service.js"
 import { Request, Response, NextFunction } from "express";
-import { HTTP_STATUS } from "../../../global/constants/http-status-codes.js";
+import { HTTP_STATUS } from "../../../../global/constants/http-status-codes.js";
 
 export const get${EntityName} = async (
   req: Request<object, object, object>,
@@ -122,7 +123,7 @@ if (fs.existsSync(routesFilePath)) {
   const routeVarName = `${EntityName}Routes`;
   const routePath = pluralize(entityName);
 
-  const importLine = `import ${routeVarName} from "./core/Modules/${EntitiesName}/routes.js";`;
+  const importLine = `import ${routeVarName} from "./core/Modules/${EntitiesName}/v1/routes.js";`;
   const useLine = `router.use("/${routePath}", ${routeVarName});`;
 
   if (!routesFile.includes(importLine)) {

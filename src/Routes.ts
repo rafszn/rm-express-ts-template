@@ -1,5 +1,5 @@
 import { Router } from "express";
-import AuthRoutes from "./core/Modules/Auth/routes.js";
+import AuthRoutes from "./core/Modules/Auth/v1/routes.js";
 
 const router = Router();
 
