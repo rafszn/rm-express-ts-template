@@ -44,15 +44,23 @@ router.get("/", validate(create${entityName}Schema), get${EntityName});
 export default router;
 `;
 
-const serviceTemplate = `import { MINUTE } from "../../../../global/constants/time.js";
-import { cacheService } from "../../../infrastructure/Cache/service.js";
+const serviceTemplate = `import { container, inject, injectable } from "tsyringe";
+import { MINUTE } from "../../../../global/constants/time.js";
+import { IOCTokens } from "../../../../global/constants/ioc-tokens.js";
+import { CacheService } from "../../../infrastructure/Cache/contracts/cache.contract.js";
 
+@injectable()
 class ${EntityName}Service {
-private readonly ${entityName}CachePrefix = "myapp:${entityName}";
+ private readonly ${entityName}CachePrefix = "myapp:${entityName}";
+
+ constructor(
+   @inject(IOCTokens.CacheService)
+   private readonly cache: CacheService,
+ ) {}
 
  async create${EntityName} () {
-   const cacheKey = cacheService.createKey(this.${entityName}CachePrefix);
-   return cacheService.getOrSet(
+   const cacheKey = this.cache.createKey(this.${entityName}CachePrefix);
+   return this.cache.getOrSet(
       cacheKey,
       async () => ({
         module: "${EntityName}",
@@ -63,7 +71,7 @@ private readonly ${entityName}CachePrefix = "myapp:${entityName}";
   }
 };
 
-const ${entityName}Service = new ${EntityName}Service();
+const ${entityName}Service = container.resolve(${EntityName}Service);
 export default ${entityName}Service;
 `;
 
