@@ -44,29 +44,6 @@ if (!parsed.success) {
   throw new Error("Invalid environment variables");
 }
 
-const env = parsed.data;
-
-export const cfg = {
-  NODE_ENV: env.NODE_ENV,
-  PORT: Number(env.PORT),
-  APP_NAME: env.APP_NAME,
-  MONGO_URL: env.MONGO_URL,
-
-  RESEND_FROM: env.RESEND_FROM,
-  RESEND_API_KEY: env.RESEND_API_KEY,
-
-  CLOUDINARY_NAME: env.CLOUDINARY_NAME,
-  CLOUDINARY_API_KEY: env.CLOUDINARY_API_KEY,
-  CLOUDINARY_API_SECRET: env.CLOUDINARY_API_SECRET,
-
-  R2_ACCOUNT_ID: env.R2_ACCOUNT_ID,
-  R2_BUCKET_NAME: env.R2_BUCKET_NAME,
-  R2_ACCESS_KEY_ID: env.R2_ACCESS_KEY_ID,
-  R2_PUBLIC_BASE_URL: env.R2_PUBLIC_BASE_URL,
-  R2_SECRET_ACCESS_KEY: env.R2_SECRET_ACCESS_KEY,
-
-  CACHE_DRIVER: env.CACHE_DRIVER,
-  REDIS_URL: env.REDIS_URL,
-} as const;
+const cfg = parsed.data;
 
 export default cfg;

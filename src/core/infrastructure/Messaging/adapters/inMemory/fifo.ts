@@ -16,7 +16,7 @@ export class Fifo<T> {
     }
 
     const item = this.items[this.head];
-    this.items[this.head++] = undefined; 
+    this.items[this.head++] = undefined;
 
     if (this.head > 1024 && this.head * 2 >= this.items.length) {
       this.items = this.items.slice(this.head);

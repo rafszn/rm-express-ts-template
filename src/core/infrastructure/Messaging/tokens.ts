@@ -1,5 +1,6 @@
 export const MessagingTokens = {
-  Consumer: Symbol("Consumer"),
-  Publisher: Symbol("Publisher"),
-  MemoryBroker: Symbol("MemoryBroker"),
+  Consumer: Symbol("Messaging.Consumer"),
+  Publisher: Symbol("Messaging.Publisher"),
+  InMemoryBroker: Symbol("Messaging.InMemoryBroker"),
+  RabbitMQConnection: Symbol("Messaging.RabbitMQConnection"),
 } as const;

@@ -1,6 +1,6 @@
-import type { InMemoryBroker } from "./in-memory-broker.js";
-import type { IPublisher, PublishOptions } from "./types.js";
-import type { EventMap, EventName } from "../contracts/event-map.js";
+import type { InMemoryBroker } from "./broker.js";
+import type { IPublisher, PublishOptions } from "../../types.js";
+import type { EventMap, EventName } from "../../contracts/event-map.js";
 
 export class Publisher implements IPublisher {
   constructor(private readonly broker: InMemoryBroker) {}

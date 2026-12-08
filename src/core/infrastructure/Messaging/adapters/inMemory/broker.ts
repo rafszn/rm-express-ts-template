@@ -4,7 +4,6 @@ import {
   type QueueStats,
   type RetryOptions,
   type PublishOptions,
-  type MessageMetadata,
   type SubscribeOptions,
   DEFAULT_RETRY_OPTIONS,
   type PublishQueueCapacity,
@@ -12,9 +11,10 @@ import {
 } from "./types.js";
 import { Fifo } from "./fifo.js";
 import { randomUUID } from "node:crypto";
-import logger from "../../../../config.js";
-import type { QueueName } from "../contracts/queues.js";
-import type { EventMap, EventName } from "../contracts/event-map.js";
+import logger from "../../../../../config.js";
+import { MessageMetadata } from "../../types.js";
+import { QueueName } from "../../contracts/queues.js";
+import { EventMap, EventName } from "../../contracts/event-map.js";
 
 export interface InMemoryBrokerOptions {
   maxDeadLetters?: number;
@@ -23,7 +23,7 @@ export interface InMemoryBrokerOptions {
   defaultMaxQueueSize?: number;
   onRejected?: (
     info: PublishQueueCapacity & {
-      event: EventName;
+      event: string;
       messageId: string;
       reason: "QUEUE_FULL";
     },
@@ -59,12 +59,12 @@ interface QueueConfig {
 }
 
 interface QueueState extends QueueConfig {
-  name: string;
   active: number;
+  name: QueueName;
   scheduled: boolean;
   buffer: Fifo<Envelope>;
-  handlers: Map<EventName, Handler>;
-  
+  handlers: Map<string, Handler>;
+
   /** Messages waiting out their backoff. They hold no concurrency slot. */
   deadLetters: DeadEntry[];
   retrying: Map<ReturnType<typeof setTimeout>, Envelope>;
@@ -75,7 +75,7 @@ export class InMemoryBroker {
   private closePromise: Promise<void> | null = null;
   private readonly idleWaiters: Array<() => void> = [];
   private readonly queues = new Map<string, QueueState>();
-  private readonly routes = new Map<EventName, Set<QueueState>>();
+  private readonly routes = new Map<string, Set<QueueState>>();
 
   private readonly maxDeadLetters: number;
   private readonly shutdownTimeoutMs: number;
@@ -153,7 +153,7 @@ export class InMemoryBroker {
   }
 
   public subscribe<K extends EventName>(
-    queueName: string,
+    queueName: QueueName,
     event: K,
     handler: (
       payload: EventMap[K],
@@ -353,7 +353,7 @@ export class InMemoryBroker {
 
   private reportQueueFull(
     queue: QueueState,
-    event: EventName,
+    event: string,
     messageId: string,
   ): PublishQueueCapacity {
     const capacity: PublishQueueCapacity = {
@@ -490,7 +490,7 @@ export class InMemoryBroker {
 
   private toMetadata(queue: QueueState, envelope: Envelope): MessageMetadata {
     return {
-      queue: queue.name as QueueName,
+      queue: queue.name,
       type: envelope.event,
       messageId: envelope.id,
       headers: envelope.headers,

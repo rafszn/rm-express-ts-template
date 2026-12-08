@@ -23,10 +23,13 @@ This template has the following set up:
 - Custom Error Class - Extensible
 - Helper Script for Module Creation
 - Swagger Documentation bootstrap at `/docs`
+- AGENTS.md
+- Messaging - Agnostic (inMemory/RabbitMQ)
+- Outbox and Inbox Pattern
 - Do remember to add .env.development to the .gitignore file after cloning.
 
 After `npm i`,
 run `npm run make:module 'module_name'` to create a Module
 
-instance: 
+instance:
 `npm run make:module Post`

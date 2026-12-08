@@ -1,12 +1,17 @@
-import type { EventName } from "../contracts/event-map.js";
-import type { InMemoryBroker } from "./in-memory-broker.js";
-import type { IConsumer, MessageHandler, SubscribeOptions } from "./types.js";
+import type {
+  IConsumer,
+  MessageHandler,
+  SubscribeOptions,
+} from "../../types.js";
+import type { InMemoryBroker } from "./broker.js";
+import { QueueName } from "../../contracts/queues.js";
+import { EventName } from "../../contracts/event-map.js";
 
 export class Consumer implements IConsumer {
   constructor(private readonly broker: InMemoryBroker) {}
 
   public async subscribe<K extends EventName>(
-    queue: string,
+    queue: QueueName,
     event: K,
     handler: MessageHandler<K>,
     options: SubscribeOptions = {},
