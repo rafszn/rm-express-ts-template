@@ -47,7 +47,7 @@ class OutboxWorker {
       try {
         await this.publisher!.pollAndPublish(BATCH_SIZE);
       } catch (error) {
-        logger.error("Outbox polling failed", error);
+        logger.error("Outbox polling failed: Connect Database.", error);
       }
 
       if (!this.running) {

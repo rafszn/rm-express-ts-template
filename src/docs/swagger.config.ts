@@ -1,50 +1,52 @@
-import swaggerJSDoc from "swagger-jsdoc";
+import { openApiDocs } from "./registry.js";
+import { sharedComponents } from "./shared.js";
 import cfg from "../global/environment.config.js";
 
-export const swaggerOptions: swaggerJSDoc.Options = {
-  definition: {
-    openapi: "3.0.3",
+const mergedTags = openApiDocs.flatMap((doc) => doc.tags ?? []);
 
-    info: {
-      title: "API",
-      version: "1.0.0",
-      description:
-        "API documentation",
-    },
+const mergedSchemas = openApiDocs.reduce(
+  (schemas, doc) => ({ ...schemas, ...(doc.components?.schemas ?? {}) }),
+  {} as Record<string, unknown>,
+);
 
-    servers: [
-      {
-        url: `http://localhost:${cfg.PORT}/v1`,
-        description: "Local development server",
-      },
-    ],
+const mergedPaths = openApiDocs.reduce(
+  (paths, doc) => ({ ...paths, ...doc.paths }),
+  {} as Record<string, unknown>,
+);
 
-    tags: [
-      {
-        name: "Auth",
-        description:
-          "Authentication",
-      },
-    ],
+export const swaggerSpec = {
+  openapi: "3.0.3",
 
-    components: {
-      securitySchemes: {
-        bearerAuth: {
-          type: "http",
-          scheme: "bearer",
-          bearerFormat: "JWT",
-        },
-      },
-    },
-
-    security: [
-      {
-        bearerAuth: [],
-      },
-    ],
+  info: {
+    title: "API",
+    version: "1.0.0",
+    description: "API documentation",
   },
 
-  apis: ["src/core/Modules/**/*.ts", "dist/core/Modules/**/*.js"],
-};
+  servers: [
+    {
+      url: `http://localhost:${cfg.PORT}/v1`,
+      description: "Local development server",
+    },
+  ],
 
-export const swaggerSpec = swaggerJSDoc(swaggerOptions);
+  tags: mergedTags,
+
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+      },
+    },
+    schemas: {
+      ...sharedComponents.schemas,
+      ...mergedSchemas,
+    },
+  },
+
+  security: [{ bearerAuth: [] }],
+
+  paths: mergedPaths,
+};

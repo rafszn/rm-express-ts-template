@@ -47,7 +47,7 @@ Break this one feature into build units, in this fixed dependency order, only in
 6. Routes
 7. Middleware (only if new middleware is genuinely needed — check `docs/conventions/middleware.md` for naming before inventing a name)
 8. Background work (outbox-produced events / a new worker / cron), only if the feature has anything that shouldn't block the response
-9. swagger docs
+9. API documentation (docs.ts fragment, registered in src/docs/registry.ts)
 
 Present this as a short ordered list, not formal tickets. Confirm with the user before starting.
 
@@ -65,6 +65,7 @@ For each unit, in order:
    - If this is new middleware: does the name match the convention (`authenticateAdmin`, `requirePermissions`, etc. per `docs/conventions/middleware.md`), and does it live flat in `global/middlewares/`, not nested under a module?
    - Fix anything found. Don't ask permission to fix an obvious convention violation — fix it and say what was changed.
    - Are pure helper functions sitting at the top of a service file instead of in that module's `lib.ts`? Object literals, imports, and exports ordered shortest-to-longest where order doesn't matter?
+   - Does docs.ts document the success response (schema + example) and every error outcome this unit can actually produce, in plain language — not left as a placeholder?
 4. Move to the next unit.
 
 Build one unit at a time, not as one giant diff — so the user can redirect early if something's off.

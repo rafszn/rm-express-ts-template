@@ -107,7 +107,55 @@ export const create${EntityName}Schema = z.object({
 export type Create${EntityName}DTO = z.infer<typeof create${EntityName}Schema>;
 `;
 
-const docsTemplate = `// ${EntityName} docs go here`;
+const docsTemplate = `import { errorResponse } from "../../../../docs/shared.js";
+import type { OpenApiDocFragment } from "../../../../docs/shared.js";
+
+export const ${entityName}OpenApiDoc: OpenApiDocFragment = {
+  tags: [
+    {
+      name: "${EntityName}",
+      description: "Describe what this module covers.",
+    },
+  ],
+  components: {
+    schemas: {},
+  },
+  paths: {
+    "/${pluralize(entityName)}": {
+      get: {
+        operationId: "get${EntityName}",
+        summary: "Describe this route",
+        description: "Plain-language description of what this route does and when you'd call it.",
+        tags: ["${EntityName}"],
+        responses: {
+          "200": {
+            description: "Describe the success response.",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["success", "message", "data"],
+                  properties: {
+                    success: { type: "boolean", enum: [true] },
+                    message: { type: "string" },
+                    data: { type: "object" },
+                  },
+                },
+                example: {
+                  success: true,
+                  message: "${EntityName}",
+                  data: {},
+                },
+              },
+            },
+          },
+          default: errorResponse("The request could not be completed."),
+        },
+      },
+    },
+  },
+};
+`;
 
 const globalTypesTemplate = `export {}
 
@@ -169,6 +217,44 @@ if (fs.existsSync(routesFilePath)) {
   console.log("🧩 Routes.ts updated");
 } else {
   console.warn("⚠️ src/Routes.ts not found. Skipped route registration.");
+}
+
+const registryFilePath = path.join(rootDir, "src", "docs", "registry.ts");
+
+if (fs.existsSync(registryFilePath)) {
+  let registryFile = fs.readFileSync(registryFilePath, "utf-8");
+
+  const docVarName = `${entityName}OpenApiDoc`;
+  const importLine = `import { ${docVarName} } from "../core/Modules/${EntitiesName}/v1/docs.js";`;
+
+  if (!registryFile.includes(importLine)) {
+    const lastImportIndex = registryFile.lastIndexOf("import");
+    const insertIndex = registryFile.indexOf("\n", lastImportIndex) + 1;
+
+    registryFile =
+      registryFile.slice(0, insertIndex) +
+      importLine +
+      "\n" +
+      registryFile.slice(insertIndex);
+  }
+
+  if (!registryFile.includes(docVarName + "]") && !registryFile.includes(docVarName + ",")) {
+    registryFile = registryFile.replace(
+      /(export const openApiDocs: OpenApiDocFragment\[\] = \[)([^\]]*)(\])/,
+      (_match, open, inner, close) => {
+        const trimmedInner = inner.trim();
+        const nextInner =
+          trimmedInner.length > 0 ? `${trimmedInner}, ${docVarName}` : docVarName;
+
+        return `${open}${nextInner}${close}`;
+      },
+    );
+  }
+
+  fs.writeFileSync(registryFilePath, registryFile);
+  console.log("📘 src/docs/registry.ts updated");
+} else {
+  console.warn("⚠️ src/docs/registry.ts not found. Skipped docs registration.");
 }
 
 console.log(`✅ Module "${EntitiesName}" created.`);

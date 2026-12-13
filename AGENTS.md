@@ -6,7 +6,7 @@ The current working directory is the authoritative source of truth. Conversation
 
 - `docs/CONTEXT.md` — the project's glossary (terms and what they mean here).
 - `docs/adr/` — recorded architectural decisions that cleared the bar in `docs/adr/ADR-FORMAT.md` (hard to reverse + surprising without context + a real trade-off). Most decisions don't clear this bar and have no file — that's expected.
-- `docs/conventions/` — the actual coding conventions for this repo: `di.md`, `models.md`, `controllers.md`, `services.md`, `middleware.md`, `background-work.md`, `infrastructure-ports.md`, `formatting.md`. Read the relevant one **before** writing that kind of code, not after.
+- `docs/conventions/` — the actual coding conventions for this repo: `di.md`, `models.md`, `controllers.md`, `services.md`, `middleware.md`, `background-work.md`, `infrastructure-ports.md`, `formatting.md`, `documentation.md`. Read the relevant one **before** writing that kind of code, not after.
 
 ## 2. File Modification: Allowed, With a Self-Review Gate
 
@@ -54,6 +54,7 @@ If the repository and the conversation disagree about what exists, trust the rep
 - `authenticate` exists; `authenticateAdmin` and `requirePermissions` don't yet — build them, with those exact names, the first time a feature actually needs them (see `docs/conventions/middleware.md`). Admin is its own model, never a role on User.
 - Services keep only the `@injectable()` class — pure helper functions with no dependency on `this` move to that module's `lib.ts`, not the top of `service.ts`. See `docs/conventions/services.md`.
 - Where order doesn't affect execution (imports, exports, object literals, return objects), order entries shortest line to longest, not alphabetically. See `docs/conventions/formatting.md`.
+- Docs are written per-route in that module's docs.ts (plain OpenAPI fragment, no JSDoc comments) — see docs/conventions/documentation.md. A feature isn't done until its docs.ts covers every outcome.
 
 ## 6. User Authority
 
