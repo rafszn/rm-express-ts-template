@@ -39,7 +39,7 @@ export class NotificationWorker {
       });
 
     await bind("user.created", (payload, metadata) =>
-      this.notification.handleUserSignedUp(payload, metadata),
+      this.notification.handleUserCreated(payload, metadata),
     );
   }
 

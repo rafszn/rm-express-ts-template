@@ -27,6 +27,7 @@ This template has the following set up:
 - Messaging - Agnostic (inMemory/RabbitMQ)
 - Outbox and Inbox Pattern
 - Do remember to add .env.development to the .gitignore file after cloning.
+- .Agents folder, and docs for Context, Feature and ADR documents
 
 After `npm i`,
 run `npm run make:module 'module_name'` to create a Module

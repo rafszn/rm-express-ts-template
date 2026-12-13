@@ -34,12 +34,12 @@ if (fs.existsSync(entityDir)) {
 
 const routesTemplate = `import { Router } from "express";
 import { get${EntityName} } from "./controller.js";
-import { create${entityName}Schema } from "./dto.js";
+import { create${EntityName}Schema } from "./dto.js";
 import { validate } from "../../../../global/middlewares/validator.js";
 
 const router = Router();
 
-router.get("/", validate(create${entityName}Schema), get${EntityName});
+router.get("/", validate(create${EntityName}Schema), get${EntityName});
 
 export default router;
 `;
@@ -100,11 +100,11 @@ export const get${EntityName} = async (
 
 const dtoTemplate = `import { z } from "zod";
 
-export const create${entityName}Schema = z.object({
+export const create${EntityName}Schema = z.object({
   type: z.string().min(2, "type is required"),
 });
 
-export type Create${entityName}DTO = z.infer<typeof create${entityName}Schema>;
+export type Create${EntityName}DTO = z.infer<typeof create${EntityName}Schema>;
 `;
 
 const docsTemplate = `// ${EntityName} docs go here`;

@@ -20,7 +20,7 @@ export class NotificationService {
     private readonly inboxRepository: IInboxRepository,
   ) {}
 
-  async handleUserSignedUp(
+  async handleUserCreated(
     payload: EventMap["user.created"],
     metadata: MessageMetadata,
   ): Promise<void> {

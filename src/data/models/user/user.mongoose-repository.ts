@@ -9,7 +9,6 @@ const userSchema = new Schema<UserDocument>(
     username: {
       type: String,
       required: true,
-      unique: true,
     },
     firstName: {
       type: String,
@@ -20,7 +19,6 @@ const userSchema = new Schema<UserDocument>(
     email: {
       type: String,
       required: true,
-      unique: true,
     },
     password: {
       type: String,
@@ -55,6 +53,9 @@ const userSchema = new Schema<UserDocument>(
   },
   { timestamps: true },
 );
+
+userSchema.index({ email: 1 }, { unique: true });
+userSchema.index({ username: 1 }, { unique: true });
 
 const UserModel = mongoose.model<UserDocument>("User", userSchema);
 
