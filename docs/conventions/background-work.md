@@ -32,7 +32,7 @@ await inboxRepository.markProcessed(...) // or markFailed(...), rethrow on failu
 
 so redelivery is idempotent. The Inbox's real logic also lives in `core/infrastructure/Inbox/`, same exception as Outbox.
 
-**Known gap, not yet fixed:** if a worker crashes mid-processing after `tryClaim` but before `markProcessed`/`markFailed`, the record is stuck at "received" forever — there's no reaper yet. Don't build new background work assuming this is handled; if a feature is sensitive to stuck records, flag it rather than assuming redelivery will recover it.
+**If a feature is sensitive to stuck records, flag it rather than assuming redelivery will recover it.
 
 ## Cron vs. workers
 
