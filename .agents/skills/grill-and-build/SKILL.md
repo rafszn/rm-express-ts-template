@@ -38,6 +38,16 @@ Pick the next feature from `docs/FEATURES.md` in priority order (or the one the 
 
 Work the tree in rounds, not one question at a time. Each round, compute the frontier — every decision whose prerequisites are already settled — and ask the whole frontier at once: number each question, give a recommended answer for it.
 
+### Question quality
+
+Interviewing "relentlessly" is not the same as interviewing well — volume of questions isn't the goal, and a weak question asked confidently is still a weak question. Hold every question to this bar before asking it:
+
+- **Relevance test:** would a different answer to this question actually change what gets built, in a way that matters? If not, don't ask it — it's filler. "What should we call this field" is rarely worth a round; "session-based or token-based auth" usually is, because the architecture downstream differs.
+- **Ground questions in this codebase, not a generic checklist.** Look at what's already built and what `docs/conventions/` already decides before forming a question, so questions are shaped by real forks in how _this_ codebase would implement the feature, not a boilerplate list asked the same way regardless of context.
+- **Separate business decisions from implementation minutiae.** Facts findable in the codebase or `docs/` should be looked up, never asked (see below) — but this extends further: anything that's a pure technical implementation detail with no product/business consequence should just be decided directly, citing the relevant convention, not put to the user. Only ask what genuinely needs the user's judgment or intent to resolve.
+- **Depth should track stakes, not be uniform.** Spend real rounds on the few decisions that are expensive to get wrong (the same shape as the ADR gate: hard to reverse, surprising, a genuine trade-off) rather than belaboring ones that aren't.
+- **The user can challenge a question at any time.** If the user says a question seems pointless or asks why it's being asked, explain the reasoning plainly. If the reasoning doesn't actually hold up, drop the question and move on rather than defending it reflexively.
+
 Facts findable in the codebase or `docs/` should be looked up, never asked. Decisions are the user's — put each one to them, and wait for an answer.
 
 **Cross-referencing other features grilled this session:** before or during this feature's grill, check `docs/CONTEXT.md` and `docs/adr/` for terms or decisions left by an already-grilled feature. Reuse their terms rather than inventing synonyms. If this feature's natural decisions would conflict with an already-recorded one, surface the conflict to the user explicitly and resolve it before continuing.
